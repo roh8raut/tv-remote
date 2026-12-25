@@ -310,7 +310,9 @@ Old `src/app/settings.tsx` and `src/components/Touchpad.tsx` are removed when re
   → `reisxd/TizenTube`) first, so the tile opens TizenTube directly; if it is not installed
   it falls back to TizenBrew (`xvvl3S1bvH.TizenBrewStandalone`, TizenBrewNextGeneration
   2.0.5), which opens TizenTube when it is set as the autolaunch module in TizenBrew's
-  Settings (otherwise TizenBrew's module list appears).
+  Settings (otherwise TizenBrew's module list appears). On this M5 (Tizen 6.5), the
+  **`TizenTubeOld.wgt`** asset works as the standalone app; `TizenTubeCobalt.wgt` shows a black
+  screen because its native Cobalt proxy service doesn't start.
 - **Phone-keyboard typing in streaming apps**: not possible through the Samsung remote
   API. `SendInputString` only fills native Tizen text fields (Settings search, browser
   address bar, Wi-Fi password, login forms); Prime Video, Netflix and YouTube draw their
