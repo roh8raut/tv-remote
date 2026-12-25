@@ -12,8 +12,16 @@
 // TizenTube when it is set as the autolaunch module in TizenBrew's Settings
 // (otherwise TizenBrew's module list appears). App id confirmed via
 // GET /api/v2/applications/xvvl3S1bvH.TizenBrewStandalone ("TizenBrewNextGeneration" 2.0.5).
+//
+// Prefer the standalone TizenTube app (installed via TizenBrew Installer from
+// GitHub `reisxd/TizenTube`, app id xvvl3S1TT1.TizenTubeStandalone) so the
+// tile opens TizenTube itself, and fall back to TizenBrew when it is absent.
 export const APPS = {
-  tizentube: { name: "TizenTube", appId: "xvvl3S1bvH.TizenBrewStandalone" },
+  tizentube: {
+    name: "TizenTube",
+    appId: "xvvl3S1TT1.TizenTubeStandalone",
+    fallbackAppIds: ["xvvl3S1bvH.TizenBrewStandalone"],
+  },
   netflix: { name: "Netflix", appId: "3201907018807" },
   prime: { name: "Prime Video", appId: "3201910019365" },
 };

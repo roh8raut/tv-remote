@@ -113,12 +113,17 @@ const server = createServer(async (req, res) => {
     }
     const app = APPS[id];
     if (!app) return json(res, 400, { error: `unknown app: ${id}` });
-    try {
-      await m5.launch(app.appId);
-      return json(res, 200, { ok: true });
-    } catch (err) {
-      return json(res, 502, { error: err.message });
+    const appIds = [app.appId, ...(app.fallbackAppIds || [])];
+    let lastError = null;
+    for (const appId of appIds) {
+      try {
+        await m5.launch(appId);
+        return json(res, 200, { ok: true, appId });
+      } catch (err) {
+        lastError = err;
+      }
     }
+    return json(res, 502, { error: lastError?.message || "launch failed" });
   }
 
   if (req.url?.startsWith("/api/")) return json(res, 404, { error: "not found" });

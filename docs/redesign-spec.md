@@ -305,10 +305,12 @@ Old `src/app/settings.tsx` and `src/components/Touchpad.tsx` are removed when re
   teal brand tile to `mobile/src/components/brandIcons.tsx`.
 - **Extra app tiles**: add to `server/apps.mjs` after confirming the ID with the probe.
   Spotify has been removed from `server/apps.mjs` and `brandIcons.tsx`. YouTube's shortcut
-  was replaced with **TizenTube**, which launches TizenBrew
-  (`xvvl3S1bvH.TizenBrewStandalone`, TizenBrewNextGeneration 2.0.5). TizenTube runs as a
-  TizenBrew module; set it as the autolaunch module in TizenBrew's Settings so the tile
-  opens TizenTube directly (otherwise TizenBrew's module list appears).
+  was replaced with **TizenTube**. The bridge tries the standalone TizenTube app
+  (`xvvl3S1TT1.TizenTubeStandalone`, installed via TizenBrew Installer → Install from GitHub
+  → `reisxd/TizenTube`) first, so the tile opens TizenTube directly; if it is not installed
+  it falls back to TizenBrew (`xvvl3S1bvH.TizenBrewStandalone`, TizenBrewNextGeneration
+  2.0.5), which opens TizenTube when it is set as the autolaunch module in TizenBrew's
+  Settings (otherwise TizenBrew's module list appears).
 - **Phone-keyboard typing in streaming apps**: not possible through the Samsung remote
   API. `SendInputString` only fills native Tizen text fields (Settings search, browser
   address bar, Wi-Fi password, login forms); Prime Video, Netflix and YouTube draw their
