@@ -3,7 +3,7 @@
 // react-native-svg. Unknown ids fall back to a neutral tile in AppTile.
 
 import type { ReactNode } from 'react';
-import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Path, Rect, Text as SvgText } from 'react-native-svg';
 
 export type Brand = {
   // expo-linear-gradient wants at least two colors.
@@ -44,22 +44,6 @@ export const BRANDS: Record<string, Brand> = {
           d="M6 33c22 7 44 7 66 0"
           stroke="#1ad1ff"
           strokeWidth={3}
-          fill="none"
-          strokeLinecap="round"
-        />
-      </Svg>
-    ),
-  },
-  spotify: {
-    gradient: ['#4bec7b', '#16a34a'],
-    fg: 'rgba(0,0,0,0.7)',
-    icon: (
-      <Svg width={32} height={32} viewBox="0 0 34 34">
-        <Circle cx={17} cy={17} r={17} fill="#0b0b0f" />
-        <Path
-          d="M9 14c6-1.5 12-.8 16 1.5M9.5 18c5-1.2 9.5-.6 13 1.5M10 22c3.8-.9 7.3-.4 10 1.2"
-          stroke="#4bec7b"
-          strokeWidth={2.2}
           fill="none"
           strokeLinecap="round"
         />

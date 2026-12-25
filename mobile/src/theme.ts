@@ -1,32 +1,36 @@
-// Palette and metrics ported from web/src/index.css (:root + constants).
+// Design tokens for the v2 "Smart Monitor Remote" look (see docs/redesign-spec.md).
+// Graphite surfaces, steel-blue accent, teal trackpad orb.
 
 export const Colors = {
-  bg: '#0b0b10',
-  surface: '#17171f',
-  surface2: '#1e1e28',
-  surfacePress: '#262632',
-  text: '#f4f4f6',
-  muted: '#8a8a98',
-  accent: '#8b5cf6',
-  accent2: '#6ee7ff',
-  danger: '#ff5a6a',
-  online: '#7ef0a6',
-  onlineDot: '#4ade80',
-  cardBorder: 'rgba(255, 255, 255, 0.05)',
-  hairline: 'rgba(255, 255, 255, 0.06)',
-  touchpadActive: 'rgba(139, 92, 246, 0.34)',
-  touchpadIdle: 'rgba(139, 92, 246, 0.22)',
+  bg: '#0B0C0F',
+  bgElev: '#101216',
+  surface: '#15171C',
+  surfaceHigh: '#1B1E24',
+  surfacePress: '#242832',
+  border: 'rgba(255,255,255,0.07)',
+  borderStrong: 'rgba(255,255,255,0.14)',
+  text: '#F5F6F8',
+  textMuted: '#8B909A',
+  textFaint: '#5E636C',
+  accent: '#3D9BFF',
+  success: '#3DDC84',
+  danger: '#FF453A',
+  orbCore: '#E6F2F6',
+  orbHalo: 'rgba(126,180,204,0.40)',
+  orbRing: 'rgba(110,160,190,0.22)',
+  tealTint: 'rgba(79,200,190,0.10)',
 } as const;
 
 export const Radius = {
-  card: 22,
-  touchpad: 26,
+  card: 24,
+  tile: 18,
+  button: 16,
   pill: 999,
 } as const;
 
 export const Layout = {
-  maxWidth: 420,
-  gap: 16,
-  gridGap: 12,
+  maxWidth: 440,
   padH: 18,
+  gap: 14,
+  gridGap: 10,
 } as const;

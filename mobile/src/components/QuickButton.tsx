@@ -1,5 +1,5 @@
-// Port of the <Card> button in web/src/App.tsx: an icon over a label,
-// pressed state = lighter surface + slight scale, disabled = 40% opacity.
+// Flat rounded button used for the quick-action row, transport row and the
+// centre PC button. Icon-only when no label is given.
 
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
@@ -7,16 +7,15 @@ import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'rea
 import { Colors, Radius } from '@/theme';
 
 type Props = {
-  onPress: () => void;
   icon: ReactNode;
-  label: string;
+  label?: string;
+  onPress: () => void;
+  disabled?: boolean;
   accessibilityLabel: string;
-  disabled: boolean;
-  tint?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Card({ onPress, icon, label, accessibilityLabel, disabled, tint, style }: Props) {
+export function QuickButton({ icon, label, onPress, disabled = false, accessibilityLabel, style }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -25,28 +24,29 @@ export function Card({ onPress, icon, label, accessibilityLabel, disabled, tint,
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
-        styles.card,
-        style,
+        styles.button,
         pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
+        style,
       ]}>
       {icon}
-      <Text style={[styles.label, tint ? { color: tint } : null]}>{label}</Text>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  button: {
     flex: 1,
-    minHeight: 82,
+    height: 52,
+    borderRadius: Radius.button,
+    backgroundColor: Colors.surfaceHigh,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderWidth: 1,
-    borderColor: Colors.cardBorder,
-    borderRadius: Radius.card,
-    backgroundColor: Colors.surface,
   },
   pressed: {
     backgroundColor: Colors.surfacePress,

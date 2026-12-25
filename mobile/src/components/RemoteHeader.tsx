@@ -1,67 +1,62 @@
-// Port of <Header> in web/src/App.tsx, plus a settings button for the bridge
-// address (the one thing the PWA never needed).
+// Remote screen header: title, device name + tappable status row, gear button.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { LogoIcon, SlidersIcon } from '@/components/icons';
+import { ChevronDownIcon, GearIcon } from '@/components/icons';
 import type { Status } from '@/lib/remote';
-import { Colors, Radius } from '@/theme';
+import { Colors } from '@/theme';
 
 const STATUS_TEXT: Record<Status, string> = {
-  connected: 'Online',
+  connected: 'Connected',
   connecting: 'Connecting',
   disconnected: 'Offline',
   unauthorized: 'Authorize',
 };
 
 type Props = {
+  deviceName: string;
   status: Status;
   onRefresh: () => void;
   onSettings: () => void;
 };
 
-export function RemoteHeader({ status, onRefresh, onSettings }: Props) {
+export function RemoteHeader({ deviceName, status, onRefresh, onSettings }: Props) {
   const online = status === 'connected';
   const text = STATUS_TEXT[status];
+  const statusColor = online
+    ? Colors.success
+    : status === 'connecting'
+      ? Colors.textMuted
+      : Colors.danger;
 
   return (
     <View style={styles.header}>
-      <View style={styles.brand}>
-        <LinearGradient
-          colors={[Colors.accent, '#5b7cfa']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.logo}>
-          <LogoIcon />
-        </LinearGradient>
-        <View>
-          <Text style={styles.eyebrow}>LUMO REMOTE</Text>
-          <Text style={styles.title}>TV Remote</Text>
-        </View>
-      </View>
-
-      <View style={styles.actions}>
+      <View style={styles.left}>
+        <Text style={styles.title}>Smart Monitor Remote</Text>
         <Pressable
           onPress={onRefresh}
           accessibilityRole="button"
-          accessibilityLabel={`Status: ${text}. Tap to refresh.`}
-          style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
-          <View style={[styles.dot, online ? styles.dotOn : styles.dotOff]} />
-          <Text style={[styles.pillText, { color: online ? Colors.online : Colors.danger }]}>
-            {text}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={onSettings}
-          accessibilityRole="button"
-          accessibilityLabel="Bridge settings"
+          accessibilityLabel={`${deviceName}. Status: ${text}. Tap to refresh.`}
           hitSlop={8}
-          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
-          <SlidersIcon size={18} />
+          style={({ pressed }) => [styles.subtitleRow, pressed && styles.pressed]}>
+          <Text style={styles.device} numberOfLines={1}>
+            {deviceName}
+          </Text>
+          <Text style={styles.sep}>•</Text>
+          <View style={[styles.dot, { backgroundColor: statusColor }]} />
+          <Text style={[styles.status, { color: statusColor }]}>{text}</Text>
+          <ChevronDownIcon size={14} color={Colors.textMuted} />
         </Pressable>
       </View>
+
+      <Pressable
+        onPress={onSettings}
+        accessibilityRole="button"
+        accessibilityLabel="Settings"
+        hitSlop={8}
+        style={({ pressed }) => [styles.gear, pressed && styles.pressed]}>
+        <GearIcon size={24} color={Colors.text} />
+      </Pressable>
     </View>
   );
 }
@@ -71,82 +66,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     paddingTop: 4,
-    paddingBottom: 6,
-    paddingHorizontal: 2,
-    gap: 8,
+    paddingBottom: 2,
   },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  logo: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.accent,
-    shadowOpacity: 0.45,
-    shadowRadius: 9,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  eyebrow: {
-    fontSize: 10,
-    letterSpacing: 1.6,
-    color: Colors.muted,
-    fontWeight: '700',
-    lineHeight: 12,
+  left: {
+    flex: 1,
+    gap: 4,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
     color: Colors.text,
-    lineHeight: 23,
+    lineHeight: 25,
   },
-  actions: {
+  subtitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingVertical: 7,
-    paddingHorizontal: 13,
-    borderRadius: Radius.pill,
-    backgroundColor: Colors.surface2,
+  device: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.textMuted,
+    flexShrink: 1,
   },
-  pressed: {
-    transform: [{ scale: 0.96 }],
+  sep: {
+    fontSize: 13,
+    color: Colors.textFaint,
   },
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
   },
-  dotOn: {
-    backgroundColor: Colors.onlineDot,
-    shadowColor: Colors.onlineDot,
-    shadowOpacity: 1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  dotOff: {
-    backgroundColor: Colors.danger,
-  },
-  pillText: {
+  status: {
     fontSize: 13,
     fontWeight: '600',
   },
-  iconButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  gear: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface2,
+  },
+  pressed: {
+    opacity: 0.6,
   },
 });

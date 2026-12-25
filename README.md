@@ -48,11 +48,16 @@ npm start            # Expo — scan the QR with Expo Go (same Wi-Fi)
 ```
 
 The app defaults to the bridge on the Mac running Metro
-(`http://<metro-host>:3000`, taken from Expo's `hostUri`). Override it with
-the sliders button in the app (saved in AsyncStorage), or set
+(`http://<metro-host>:3000`, taken from Expo's `hostUri`). Override it in the
+**Settings** tab (saved in AsyncStorage), or set
 `EXPO_PUBLIC_BRIDGE_URL=http://<mac-ip>:3000`. Don't use `localhost` — on the
 phone that means the phone itself. In a standalone build `hostUri` is absent,
 so set the address in Settings the first time.
+
+The UI has three tabs: **Remote** (quick actions, trackpad, transport, volume /
+up-down rockers, PC, Quick Launch apps), **Trackpad** (swipe sensitivity and
+haptics) and **Settings** (device name, bridge address, connection tips). The
+redesign is documented in `docs/redesign-spec.md`.
 
 Everything the app uses (`expo-linear-gradient`, `expo-haptics`,
 `react-native-svg`, AsyncStorage, safe-area-context) ships inside Expo Go, so
@@ -63,8 +68,8 @@ no custom dev client is needed.
 1. Add one line to `server/keys.mjs` (action name → Samsung key).
 2. Add the action to the `Action` type in `web/src/remote.ts` and
    `mobile/src/lib/remote.ts`.
-3. Add a `<Btn>` in `web/src/App.tsx` and a `<Card>` in
-   `mobile/src/app/index.tsx`.
+3. Add a `<Btn>` in `web/src/App.tsx` and a `<QuickButton>` (or rocker half) in
+   `mobile/src/app/(tabs)/index.tsx`.
 
 ## Debug
 

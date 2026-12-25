@@ -11,7 +11,7 @@ const RemoteTheme = {
     background: Colors.bg,
     card: Colors.bg,
     text: Colors.text,
-    border: Colors.hairline,
+    border: Colors.border,
   },
 };
 
@@ -24,8 +24,7 @@ export default function RootLayout() {
           headerShown: false,
           contentStyle: { backgroundColor: Colors.bg },
         }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="(tabs)" />
       </Stack>
     </ThemeProvider>
   );

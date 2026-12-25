@@ -1,5 +1,6 @@
-// Port of <AppTile> in web/src/App.tsx. Known brands get their gradient and
-// logo; unknown ids fall back to a neutral tile showing the app's name.
+// Flat quick-launch tile. Known brands get their gradient and logo; unknown
+// ids fall back to a neutral tile showing the app's name. In edit mode a
+// minus badge appears and tapping the tile hides the app.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -12,10 +13,11 @@ type Props = {
   name: string;
   onPress: () => void;
   disabled: boolean;
+  editing?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function AppTile({ id, name, onPress, disabled, style }: Props) {
+export function AppTile({ id, name, onPress, disabled, editing = false, style }: Props) {
   const brand = BRANDS[id];
 
   return (
@@ -23,7 +25,7 @@ export function AppTile({ id, name, onPress, disabled, style }: Props) {
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={`Open ${name}`}
+      accessibilityLabel={editing ? `Hide ${name}` : `Open ${name}`}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.tile,
@@ -38,19 +40,17 @@ export function AppTile({ id, name, onPress, disabled, style }: Props) {
           end={{ x: 1, y: 1 }}
           style={styles.fill}>
           <View style={styles.logo}>{brand.icon}</View>
-          <Text style={[styles.name, { color: brand.fg }]} numberOfLines={1}>
-            {name}
-          </Text>
         </LinearGradient>
       ) : (
-        <>
-          <Text style={styles.fallbackCenter} numberOfLines={1}>
-            {name}
-          </Text>
-          <Text style={styles.name} numberOfLines={1}>
-            {name}
-          </Text>
-        </>
+        <Text style={styles.fallback} numberOfLines={1}>
+          {name}
+        </Text>
+      )}
+
+      {editing && (
+        <View style={styles.badge} pointerEvents="none">
+          <View style={styles.minus} />
+        </View>
       )}
     </Pressable>
   );
@@ -59,16 +59,14 @@ export function AppTile({ id, name, onPress, disabled, style }: Props) {
 const styles = StyleSheet.create({
   tile: {
     flex: 1,
-    minHeight: 96,
-    borderRadius: Radius.card,
+    height: 68,
+    borderRadius: Radius.tile,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.surface,
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 11,
-    shadowOffset: { width: 0, height: 8 },
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   fill: {
     position: 'absolute',
@@ -81,29 +79,39 @@ const styles = StyleSheet.create({
   },
   pressed: {
     transform: [{ scale: 0.97 }],
-    opacity: 0.92,
+    opacity: 0.9,
   },
   disabled: {
-    opacity: 0.45,
+    opacity: 0.4,
   },
   logo: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: {
-    position: 'absolute',
-    left: 16,
-    bottom: 12,
-    right: 16,
-    fontSize: 10,
-    letterSpacing: 1.4,
+  fallback: {
+    fontSize: 12,
     fontWeight: '700',
-    textTransform: 'uppercase',
+    letterSpacing: 0.6,
     color: Colors.text,
+    paddingHorizontal: 8,
   },
-  fallbackCenter: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.text,
+  badge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: Colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.bg,
+  },
+  minus: {
+    width: 9,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: '#fff',
   },
 });
