@@ -305,6 +305,12 @@ Old `src/app/settings.tsx` and `src/components/Touchpad.tsx` are removed when re
   teal brand tile to `mobile/src/components/brandIcons.tsx`.
 - **Extra app tiles**: add to `server/apps.mjs` after confirming the ID with the probe.
   Spotify has been removed from `server/apps.mjs` and `brandIcons.tsx`.
+- **Phone-keyboard typing in streaming apps**: not possible through the Samsung remote
+  API. `SendInputString` only fills native Tizen text fields (Settings search, browser
+  address bar, Wi-Fi password, login forms); Prime Video, Netflix and YouTube draw their
+  own letter grids and never emit `ms.remote.imeStart`. Verified on this M5: with the
+  Prime search bar open, `node probe-text.mjs 192.168.29.176 "hello" --wait` timed out
+  with no IME event. Use the trackpad/arrows + Enter on the app's grid instead.
 - **Two-finger scroll**, voice/mic, channel keys: unsupported by bridge/M5.
 - iPad layout, light mode, app icon/splash artwork refresh.
 

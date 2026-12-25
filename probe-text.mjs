@@ -17,6 +17,11 @@
 // (e.g. YouTube > Search). Then run --wait and watch the monitor: does `text`
 // appear in the field?
 //
+// Known result on the M5 (LS32BM500E, 2026-12-25): Prime Video's search bar
+// emits no ms.remote.imeStart and ignores SendInputString. Streaming apps draw
+// their own letter grids; SendInputString only reaches native Tizen fields
+// (Settings search, browser address bar, Wi-Fi password, login forms).
+//
 // Reuses .token (paired by probe.mjs under the name "M5 Remote Probe").
 
 import WebSocket from "ws";
