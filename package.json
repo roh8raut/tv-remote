@@ -1,0 +1,13 @@
+{
+  "name": "m5-remote",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probe": "node probe.mjs",
+    "start": "node server/index.mjs"
+  },
+  "dependencies": {
+    "ws": "8.18.0"
+  }
+}
