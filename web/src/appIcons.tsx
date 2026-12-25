@@ -7,13 +7,13 @@ import type { ReactNode } from "react";
 type Brand = { bg: string; fg: string; icon: ReactNode };
 
 export const BRANDS: Record<string, Brand> = {
-  youtube: {
-    bg: "linear-gradient(135deg, #ff5a5a 0%, #e60000 100%)",
-    fg: "rgba(255,255,255,0.85)",
+  tizentube: {
+    bg: "linear-gradient(135deg, #35c8ff 0%, #c3edff 100%)",
+    fg: "rgba(20,30,50,0.85)",
     icon: (
-      <svg viewBox="0 0 48 34" height="34" aria-hidden="true">
-        <rect width="48" height="34" rx="9" fill="#fff" />
-        <path d="M20 10l12 7-12 7z" fill="#e60000" />
+      <svg viewBox="0 0 40 40" height="34" aria-hidden="true">
+        <circle cx="20" cy="20" r="13" stroke="#3d2650" strokeWidth="3.2" fill="none" />
+        <path d="M17 13.8v12.4L28 20z" fill="#3d2650" />
       </svg>
     ),
   },

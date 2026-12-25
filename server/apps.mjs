@@ -8,8 +8,12 @@
 // Samsung store and the probe resolves an ID, add:
 //   hotstar: { name: "JioHotstar", appId: "3201901017640" },
 
+// TizenTube runs as a TizenBrew module: launching the TizenBrew app opens
+// TizenTube when it is set as the autolaunch module in TizenBrew's Settings
+// (otherwise TizenBrew's module list appears). App id confirmed via
+// GET /api/v2/applications/xvvl3S1bvH.TizenBrewStandalone ("TizenBrewNextGeneration" 2.0.5).
 export const APPS = {
-  youtube: { name: "YouTube", appId: "111299001912" },
+  tizentube: { name: "TizenTube", appId: "xvvl3S1bvH.TizenBrewStandalone" },
   netflix: { name: "Netflix", appId: "3201907018807" },
   prime: { name: "Prime Video", appId: "3201910019365" },
 };

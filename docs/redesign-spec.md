@@ -10,7 +10,7 @@ Status: **Draft for approval** · Scope: `mobile/` only · Bridge API unchanged.
   numeric keypad) with real bridge actions so no button is decorative.
 - Keep the app to the screens actually needed: Remote, Trackpad settings, Settings.
   A separate Apps tab is **skipped** — Quick Launch on the Remote screen is the launcher
-  (server apps: YouTube, Netflix, Prime Video; JioHotstar once installed on the M5).
+  (server apps: TizenTube, Netflix, Prime Video; JioHotstar once installed on the M5).
 - Stay 100% Expo Go compatible (no new native modules, no custom dev client).
 - Keep working in Expo Go (LAN dev) and in the standalone unsigned `.ipa`.
 
@@ -29,7 +29,7 @@ channel keys, two-finger scroll, tablet layout.
 | 6 | Bottom nav | 3 real tabs: Remote · Trackpad · Settings (Apps tab skipped) |
 | 7 | Quick Launch | Local pin/hide via Edit + "Add App" picker (hidden apps) |
 | 8 | Play/Pause | One toggle button: sends `play` / `pause` alternately |
-| 9 | App shortcuts | YouTube, Netflix, Prime Video (Spotify removed); Hotstar once installed |
+| 9 | App shortcuts | TizenTube, Netflix, Prime Video (YouTube/Spotify removed); Hotstar once installed |
 
 ## 3. Design tokens (`src/theme.ts` replaces current values)
 
@@ -156,7 +156,7 @@ Three columns, gap 10:
   `accent`, 13/600.
 - Grid: 3 columns, gap 10, tile height 68, `radius.tile`, flat (no shadow) like reference.
 - Tiles = server apps from `/api/apps`, minus locally hidden ids, max 5, then one "+ Add App" tile.
-  - Known brand (youtube, netflix, prime, hotstar): brand gradient + logo, no label
+  - Known brand (tizentube, netflix, prime, hotstar): brand gradient + logo, no label
     text needed (logos carry the name); name stays in accessibilityLabel.
   - Unknown id: `surface` tile with centered name.
 - Edit mode:
@@ -304,7 +304,11 @@ Old `src/app/settings.tsx` and `src/components/Touchpad.tsx` are removed when re
   probe, then add `hotstar: { name: "JioHotstar", appId: "<id>" }` to `server/apps.mjs` and a
   teal brand tile to `mobile/src/components/brandIcons.tsx`.
 - **Extra app tiles**: add to `server/apps.mjs` after confirming the ID with the probe.
-  Spotify has been removed from `server/apps.mjs` and `brandIcons.tsx`.
+  Spotify has been removed from `server/apps.mjs` and `brandIcons.tsx`. YouTube's shortcut
+  was replaced with **TizenTube**, which launches TizenBrew
+  (`xvvl3S1bvH.TizenBrewStandalone`, TizenBrewNextGeneration 2.0.5). TizenTube runs as a
+  TizenBrew module; set it as the autolaunch module in TizenBrew's Settings so the tile
+  opens TizenTube directly (otherwise TizenBrew's module list appears).
 - **Phone-keyboard typing in streaming apps**: not possible through the Samsung remote
   API. `SendInputString` only fills native Tizen text fields (Settings search, browser
   address bar, Wi-Fi password, login forms); Prime Video, Netflix and YouTube draw their
@@ -322,7 +326,7 @@ Old `src/app/settings.tsx` and `src/components/Touchpad.tsx` are removed when re
    orb brightens while touching; scrolling the page does not trigger while swiping the pad.
 4. Back/Home work; Play/Pause toggles icon and sends the alternate key each tap.
 5. Vol ± halves, PC, Up/Down halves fire the right keys; pressed halves highlight.
-6. Quick Launch shows the server apps (YouTube, Netflix, Prime Video; Hotstar once added);
+6. Quick Launch shows the server apps (TizenTube, Netflix, Prime Video; Hotstar once added);
    tapping launches; Edit → minus hides a tile, persists after app reload; Done exits;
    "+ Add App" lists hidden apps, re-adding restores the tile.
 7. Trackpad tab: sensitivity change immediately changes swipe threshold; haptics switch stops
