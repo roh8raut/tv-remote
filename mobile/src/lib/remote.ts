@@ -71,6 +71,17 @@ export async function press(baseUrl: string, action: Action): Promise<void> {
   if (!res.ok) throw new Error(await errorMessage(res));
 }
 
+// Taps one key on the TV's on-screen A–Z grid: a letter, '-', "'", or one of
+// 'space' | 'backspace' | 'clear' | 'search' | 'reset'.
+export async function tapKeyboardKey(baseUrl: string, key: string): Promise<void> {
+  const res = await request(baseUrl, '/api/keyboard', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ key }),
+  });
+  if (!res.ok) throw new Error(await errorMessage(res));
+}
+
 export async function getApps(baseUrl: string): Promise<AppShortcut[]> {
   const res = await request(baseUrl, '/api/apps');
   if (!res.ok) return [];

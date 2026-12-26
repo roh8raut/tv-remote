@@ -3,7 +3,13 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GearIcon, RemoteIcon, TrackpadIcon, type IconProps } from '@/components/icons';
+import {
+  GearIcon,
+  KeyboardIcon,
+  RemoteIcon,
+  TrackpadIcon,
+  type IconProps,
+} from '@/components/icons';
 import { Colors } from '@/theme';
 
 type TabMeta = {
@@ -14,6 +20,7 @@ type TabMeta = {
 const TABS: Record<string, TabMeta> = {
   index: { label: 'Remote', Icon: RemoteIcon },
   trackpad: { label: 'Trackpad', Icon: TrackpadIcon },
+  keyboard: { label: 'Keyboard', Icon: KeyboardIcon },
   settings: { label: 'Settings', Icon: GearIcon },
 };
 

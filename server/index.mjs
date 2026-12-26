@@ -15,6 +15,7 @@ import { dirname, join, extname, normalize } from "node:path";
 import { M5 } from "./m5.mjs";
 import { KEYS } from "./keys.mjs";
 import { APPS } from "./apps.mjs";
+import { typeKey } from "./keyboard.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const WEB_DIST = join(__dirname, "..", "web", "dist");
@@ -94,6 +95,22 @@ const server = createServer(async (req, res) => {
     } catch (err) {
       return json(res, 503, { error: err.message });
     }
+  }
+
+  if (req.url === "/api/keyboard" && req.method === "POST") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    let key;
+    try {
+      key = JSON.parse(raw || "{}").key;
+    } catch {
+      return json(res, 400, { error: "bad json" });
+    }
+    if (m5.status !== "connected") {
+      return json(res, 503, { error: `not connected (status: ${m5.status})` });
+    }
+    if (!typeKey(m5, key)) return json(res, 400, { error: `unknown key: ${key}` });
+    return json(res, 200, { ok: true });
   }
 
   if (req.url === "/api/apps" && req.method === "GET") {

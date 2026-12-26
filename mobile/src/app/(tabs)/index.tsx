@@ -9,9 +9,6 @@ import { AddAppSheet } from '@/components/AddAppSheet';
 import { AppTile } from '@/components/AppTile';
 import {
   BackIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ChevronsUpDownIcon,
   HomeIcon,
   MenuIcon,
   MuteIcon,
@@ -20,13 +17,12 @@ import {
   PlayIcon,
   PowerIcon,
   SourceIcon,
-  SpeakerIcon,
   VolDownIcon,
   VolUpIcon,
 } from '@/components/icons';
+import { Dpad, DPAD_SIZE } from '@/components/Dpad';
 import { QuickButton } from '@/components/QuickButton';
 import { RemoteHeader } from '@/components/RemoteHeader';
-import { Rocker } from '@/components/Rocker';
 import { TouchpadCard } from '@/components/TouchpadCard';
 import { loadBridgeUrl } from '@/lib/bridge';
 import { impactHaptic, refreshHapticsPref, selectionHaptic } from '@/lib/haptics';
@@ -275,26 +271,8 @@ export default function RemoteScreen() {
           />
         </View>
 
-        <View style={styles.rockerRow}>
-          <Rocker
-            style={styles.rockerFlex}
-            disabled={disabled}
-            centerIcon={<SpeakerIcon size={14} color={Colors.textMuted} />}
-            top={{
-              label: 'VOL +',
-              icon: <VolUpIcon size={18} />,
-              onPress: () => void send('volumeUp'),
-              accessibilityLabel: 'Volume up',
-            }}
-            bottom={{
-              label: 'VOL −',
-              icon: <VolDownIcon size={18} />,
-              onPress: () => void send('volumeDown'),
-              accessibilityLabel: 'Volume down',
-            }}
-          />
-
-          <View style={styles.pcWrap}>
+        <View style={styles.dpadRow}>
+          <View style={styles.sideCol}>
             <QuickButton
               icon={<PcIcon size={20} color={Colors.accent} />}
               label="PC"
@@ -305,23 +283,34 @@ export default function RemoteScreen() {
             />
           </View>
 
-          <Rocker
-            style={styles.rockerFlex}
+          <Dpad
             disabled={disabled}
-            centerIcon={<ChevronsUpDownIcon size={14} color={Colors.textMuted} />}
-            top={{
-              label: 'UP',
-              icon: <ChevronUpIcon size={18} />,
-              onPress: () => void send('up'),
-              accessibilityLabel: 'Navigate up',
-            }}
-            bottom={{
-              label: 'DOWN',
-              icon: <ChevronDownIcon size={18} />,
-              onPress: () => void send('down'),
-              accessibilityLabel: 'Navigate down',
-            }}
+            onUp={() => void send('up')}
+            onRight={() => void send('right')}
+            onDown={() => void send('down')}
+            onLeft={() => void send('left')}
+            onCenter={() => void send('enter')}
+            centerIcon={null}
+            centerLabel="OK"
+            centerAccessibilityLabel="Select"
           />
+
+          <View style={styles.sideCol}>
+            <QuickButton
+              icon={<VolUpIcon size={22} />}
+              onPress={() => void send('volumeUp')}
+              disabled={disabled}
+              accessibilityLabel="Volume up"
+              style={styles.volButton}
+            />
+            <QuickButton
+              icon={<VolDownIcon size={22} />}
+              onPress={() => void send('volumeDown')}
+              disabled={disabled}
+              accessibilityLabel="Volume down"
+              style={styles.volButton}
+            />
+          </View>
         </View>
 
         {apps.length > 0 && (
@@ -418,6 +407,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Layout.gridGap,
   },
+  dpadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Layout.gridGap,
+  },
+  sideCol: {
+    width: 56,
+    height: DPAD_SIZE,
+    justifyContent: 'center',
+    gap: Layout.gridGap,
+  },
+  pcButton: {
+    flex: 0,
+    width: '100%',
+    height: 64,
+  },
+  volButton: {
+    flex: 0,
+    width: '100%',
+    height: (DPAD_SIZE - Layout.gridGap) / 2,
+  },
   notice: {
     borderRadius: Radius.button,
     borderWidth: 1,
@@ -434,23 +445,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     textAlign: 'center',
-  },
-  rockerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Layout.gridGap,
-  },
-  rockerFlex: {
-    flex: 1.1,
-  },
-  pcWrap: {
-    flex: 0.8,
-    justifyContent: 'center',
-  },
-  pcButton: {
-    flex: 0,
-    width: '100%',
-    height: 64,
   },
   quickLaunch: {
     gap: 10,

@@ -13,6 +13,7 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: 'Remote' }} />
       <Tabs.Screen name="trackpad" options={{ title: 'Trackpad' }} />
+      <Tabs.Screen name="keyboard" options={{ title: 'Keyboard' }} />
       <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
     </Tabs>
   );
