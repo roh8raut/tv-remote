@@ -9,16 +9,26 @@
 // generated from this project, not Expo Go.
 //
 // The patch is idempotent and fails loudly if the RN source layout changes.
+//
+// Expo SDK 54+ links a PRECOMPILED React Native core by default, which never
+// compiles RCTWebSocketModule.mm, so the patch alone is silently a no-op.
+// The plugin therefore also sets ios.buildReactNativeFromSource=true so the
+// patched file is compiled (slower first build, but the patch takes effect).
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { withDangerousMod } = require('expo/config-plugins');
+const { withDangerousMod, withPodfileProperties } = require('expo/config-plugins');
 
 const TARGET = 'node_modules/react-native/React/CoreModules/RCTWebSocketModule.mm';
 const FROM = '[[SRWebSocket alloc] initWithURLRequest:request protocols:protocols]';
 const TO = '[[SRWebSocket alloc] initWithURLRequest:request protocols:protocols allowsUntrustedSSLCertificates:YES]';
 
 module.exports = function withTrustedTvTls(config) {
+  config = withPodfileProperties(config, (cfg) => {
+    cfg.modResults['ios.buildReactNativeFromSource'] = 'true';
+    return cfg;
+  });
+
   return withDangerousMod(config, [
     'ios',
     async (cfg) => {
