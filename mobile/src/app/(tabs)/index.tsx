@@ -24,7 +24,6 @@ import { Dpad, DPAD_SIZE } from '@/components/Dpad';
 import { QuickButton } from '@/components/QuickButton';
 import { RemoteHeader } from '@/components/RemoteHeader';
 import { TouchpadCard } from '@/components/TouchpadCard';
-import { loadBridgeUrl } from '@/lib/bridge';
 import { impactHaptic, refreshHapticsPref, selectionHaptic } from '@/lib/haptics';
 import {
   DEFAULT_DEVICE_NAME,
@@ -39,6 +38,8 @@ import {
   getStatus,
   launch,
   press,
+  refreshStatus,
+  subscribeStatus,
   type Action,
   type AppShortcut,
   type Status,
@@ -63,8 +64,6 @@ export default function RemoteScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const [baseUrl, setBaseUrl] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<Status>('connecting');
   const [error, setError] = useState<string | null>(null);
   const [apps, setApps] = useState<AppShortcut[]>([]);
@@ -76,28 +75,30 @@ export default function RemoteScreen() {
   const [playing, setPlaying] = useState(false);
 
   // Check status on demand, not on a timer. Called when the screen gains
-  // focus (including first load and coming back from another tab), whenever
-  // the user taps the status row, and whenever a command fails.
-  const refresh = useCallback(async (): Promise<string | null> => {
-    const url = await loadBridgeUrl();
-    setBaseUrl(url);
-    setLoaded(true);
-    if (!url) {
-      setStatus('disconnected');
-      return null;
-    }
-    const s = await getStatus(url).catch(() => 'disconnected' as Status);
+  // focus (including first load and coming back from another tab), and
+  // whenever a command fails.
+  const refresh = useCallback(async (): Promise<Status> => {
+    const s = await getStatus().catch(() => 'disconnected' as Status);
     setStatus(s);
-    return url;
+    return s;
   }, []);
 
-  // On focus: fetch status, app shortcuts and local preferences so a bridge
-  // restart, a changed address or a changed setting is picked up automatically.
+  // Explicit refresh from the status row; retries pairing when paused.
+  const retry = useCallback(async () => {
+    const s = await refreshStatus().catch(() => 'disconnected' as Status);
+    setStatus(s);
+  }, []);
+
+  // On focus: fetch status, app shortcuts and local preferences so a TV
+  // reconnect, a changed address or a changed setting is picked up automatically.
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
-      refresh().then(async (url) => {
-        const list = url ? await getApps(url).catch(() => [] as AppShortcut[]) : [];
+      const unsubscribe = subscribeStatus((s) => {
+        if (!cancelled) setStatus(s);
+      });
+      void refresh();
+      getApps().then((list) => {
         if (!cancelled) setApps(list);
       });
       Promise.all([loadDeviceName(), loadTrackpadThreshold(), loadHiddenApps(), refreshHapticsPref()]).then(
@@ -110,47 +111,40 @@ export default function RemoteScreen() {
       );
       return () => {
         cancelled = true;
+        unsubscribe();
       };
     }, [refresh]),
   );
 
   const send = useCallback(
     async (action: Action, haptic: HapticKind = 'impact'): Promise<boolean> => {
-      if (!baseUrl) {
-        setError('Set the bridge address first');
-        return false;
-      }
       setError(null);
       try {
-        await press(baseUrl, action);
+        await press(action);
         if (haptic === 'selection') selectionHaptic();
         else impactHaptic();
         return true;
       } catch (e) {
         setError(errorText(e, 'failed'));
-        refresh(); // a failed press usually means we dropped — resync the status
+        void refresh(); // a failed press usually means we dropped — resync the status
         return false;
       }
     },
-    [baseUrl, refresh],
+    [refresh],
   );
 
   const open = useCallback(
     async (id: string) => {
-      if (!baseUrl) {
-        setError('Set the bridge address first');
-        return;
-      }
       setError(null);
       try {
-        await launch(baseUrl, id);
+        await launch(id);
         impactHaptic();
       } catch (e) {
         setError(errorText(e, 'launch failed'));
-        refresh();
+        void refresh();
       }
     },
-    [baseUrl, refresh],
+    [refresh],
   );
 
   const togglePlay = useCallback(async () => {
@@ -202,18 +196,18 @@ export default function RemoteScreen() {
         <RemoteHeader
           deviceName={deviceName}
           status={status}
-          onRefresh={() => void refresh()}
+          onRefresh={() => void retry()}
           onSettings={() => router.navigate('/settings')}
         />
 
-        {loaded && !baseUrl && (
+        {status === 'unauthorized' && (
           <Pressable
-            onPress={() => router.navigate('/settings')}
+            onPress={() => void retry()}
             accessibilityRole="button"
-            accessibilityLabel="Open settings to set the bridge address"
+            accessibilityLabel="Retry pairing with the TV"
             style={({ pressed }) => [styles.notice, pressed && styles.noticePressed]}>
             <Text style={styles.noticeText}>
-              Set your Mac&apos;s bridge address in Settings
+              Pairing needed — tap here, then allow “M5 Remote” on the TV
             </Text>
           </Pressable>
         )}

@@ -3,15 +3,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronDownIcon, GearIcon } from '@/components/icons';
-import type { Status } from '@/lib/remote';
+import { STATUS_TEXT, type Status } from '@/lib/remote';
 import { Colors } from '@/theme';
-
-const STATUS_TEXT: Record<Status, string> = {
-  connected: 'Connected',
-  connecting: 'Connecting',
-  disconnected: 'Offline',
-  unauthorized: 'Authorize',
-};
 
 type Props = {
   deviceName: string;

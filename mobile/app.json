@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.rohit.m5remote",
       "supportsTablet": false,
       "infoPlist": {
-        "NSLocalNetworkUsageDescription": "M5 Remote connects to the M5 bridge running on your Mac on the local network.",
+        "NSLocalNetworkUsageDescription": "M5 Remote connects directly to your Samsung M5 on the local network.",
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true,
           "NSAllowsLocalNetworking": true
@@ -31,6 +31,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withTrustedTvTls",
       [
         "expo-splash-screen",
         {

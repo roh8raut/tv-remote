@@ -7,42 +7,33 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { loadBridgeUrl } from '@/lib/bridge';
 import { impactHaptic } from '@/lib/haptics';
-import { tapKeyboardKey } from '@/lib/remote';
+import { getStatus, tapKeyboardKey } from '@/lib/remote';
 import { Colors, Layout, Radius } from '@/theme';
 
 const ROWS = ['ABCDEFG', 'HIJKLMN', 'OPQRSTU', "VWXYZ-'"];
 
 export default function KeyboardScreen() {
   const insets = useSafeAreaInsets();
-  const [baseUrl, setBaseUrl] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      loadBridgeUrl().then(setBaseUrl);
+      void getStatus().catch(() => {});
     }, []),
   );
 
-  const tap = useCallback(
-    async (key: string, preview: (t: string) => string) => {
-      if (!baseUrl) {
-        setError('Set the bridge address first');
-        return;
-      }
-      try {
-        await tapKeyboardKey(baseUrl, key);
-        setError(null);
-        setTyped(preview);
-        impactHaptic();
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'failed');
-      }
-    },
-    [baseUrl],
-  );
+  const tap = useCallback(async (key: string, preview: (t: string) => string) => {
+    try {
+      await tapKeyboardKey(key);
+      setError(null);
+      setTyped(preview);
+      impactHaptic();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'failed');
+    }
+  }, []);
 
   return (
     <ScrollView

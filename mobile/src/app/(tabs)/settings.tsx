@@ -1,4 +1,5 @@
-// Settings tab: device name, bridge address, connection tips and about.
+// Settings tab: device name, TV connection (direct in the standalone app,
+// Mac bridge in Expo Go dev), connection tips and about.
 
 import Constants from 'expo-constants';
 import { useFocusEffect } from 'expo-router';
@@ -18,20 +19,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { defaultBridgeUrl, loadBridgeUrl, normalizeBridgeUrl, saveBridgeUrl } from '@/lib/bridge';
 import { loadDeviceName, saveDeviceName } from '@/lib/prefs';
-import { getStatus, type Status } from '@/lib/remote';
+import {
+  STATUS_TEXT,
+  getStatus,
+  pairAgain,
+  refreshStatus,
+  subscribeStatus,
+  transportMode,
+  tvConfig,
+  type Status,
+} from '@/lib/remote';
+import { normalizeTvAddress } from '@/lib/samsung';
 import { Colors, Layout, Radius } from '@/theme';
 
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
-const STATUS_TEXT: Record<Status, string> = {
-  connected: 'Connected',
-  connecting: 'Connecting',
-  disconnected: 'Offline',
-  unauthorized: 'Authorize',
-};
-
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const direct = transportMode === 'direct';
 
   const [value, setValue] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -44,24 +49,22 @@ export default function SettingsScreen() {
 
   const [status, setStatus] = useState<Status>('connecting');
 
-  const detected = defaultBridgeUrl();
+  const detected = direct ? tvConfig.defaultTvIp() : defaultBridgeUrl();
 
-  const refreshStatus = useCallback(async () => {
-    const url = await loadBridgeUrl();
-    if (!url) {
-      setStatus('disconnected');
-      return;
-    }
-    const next = await getStatus(url).catch(() => 'disconnected' as Status);
+  const refresh = useCallback(async () => {
+    const next = await refreshStatus().catch(() => 'disconnected' as Status);
     setStatus(next);
   }, []);
 
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
+      const unsubscribe = subscribeStatus((next) => {
+        if (!cancelled) setStatus(next);
+      });
       setSaved(false);
       setDeviceSaved(false);
-      loadBridgeUrl().then((url) => {
+      (direct ? tvConfig.loadTvIp() : loadBridgeUrl()).then((url) => {
         if (cancelled) return;
         setValue(url ?? '');
         setLoaded(true);
@@ -71,25 +74,39 @@ export default function SettingsScreen() {
         setDeviceName(name);
         setLoadedDeviceName(name);
       });
-      void refreshStatus();
+      getStatus()
+        .then((next) => {
+          if (!cancelled) setStatus(next);
+        })
+        .catch(() => {});
       return () => {
         cancelled = true;
+        unsubscribe();
       };
-    }, [refreshStatus]),
+    }, [direct]),
   );
 
-  const saveBridge = async () => {
+  const saveAddress = async () => {
     Keyboard.dismiss();
     setError(null);
     try {
-      const normalized = await saveBridgeUrl(value);
+      const normalized = direct
+        ? await tvConfig.saveTvIp(value)
+        : await saveBridgeUrl(value);
       setValue(normalized);
       setSaved(true);
-      void refreshStatus();
+      const next = await getStatus().catch(() => 'disconnected' as Status);
+      setStatus(next);
     } catch (e) {
       setSaved(false);
       setError(e instanceof Error ? e.message : 'Could not save');
     }
+  };
+
+  const handlePairAgain = async () => {
+    setError(null);
+    const next = await pairAgain().catch(() => 'disconnected' as Status);
+    setStatus(next);
   };
 
   const saveDevice = async () => {
@@ -100,7 +117,7 @@ export default function SettingsScreen() {
     setDeviceSaved(next !== loadedDeviceName || deviceName.trim() !== next);
   };
 
-  const preview = normalizeBridgeUrl(value);
+  const preview = direct ? normalizeTvAddress(value) : normalizeBridgeUrl(value);
   const normalizedChanged = preview !== null && preview !== value.trim();
   const statusColor =
     status === 'connected'
@@ -123,7 +140,9 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.title}>Settings</Text>
-          <Text style={styles.subtitle}>Bridge, device and app info</Text>
+          <Text style={styles.subtitle}>
+            {direct ? 'TV, device and app info' : 'Bridge, device and app info'}
+          </Text>
         </View>
 
         <View style={styles.card}>
@@ -151,7 +170,7 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.label}>BRIDGE ADDRESS</Text>
+          <Text style={styles.label}>{direct ? 'TV ADDRESS' : 'BRIDGE ADDRESS'}</Text>
           {loaded ? (
             <TextInput
               value={value}
@@ -160,17 +179,17 @@ export default function SettingsScreen() {
                 setError(null);
                 setSaved(false);
               }}
-              placeholder="http://192.168.1.42:3000"
+              placeholder={direct ? '192.168.29.176' : 'http://192.168.1.42:3000'}
               placeholderTextColor={Colors.textFaint}
               keyboardType="url"
               textContentType="URL"
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="done"
-              onSubmitEditing={() => void saveBridge()}
+              onSubmitEditing={() => void saveAddress()}
               selectionColor={Colors.accent}
               style={styles.input}
-              accessibilityLabel="Bridge address"
+              accessibilityLabel={direct ? 'TV address' : 'Bridge address'}
             />
           ) : (
             <View style={[styles.input, styles.inputPlaceholder]} />
@@ -185,32 +204,38 @@ export default function SettingsScreen() {
             </Text>
           )}
 
-          {detected && (
-            <View style={styles.detectedRow}>
-              <Text style={styles.hint}>
-                Detected from Expo: <Text style={styles.code}>{detected}</Text>
-              </Text>
-              {loaded && value !== detected && (
-                <Pressable
-                  onPress={() => {
-                    setValue(detected);
-                    setError(null);
-                    setSaved(false);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Use detected bridge address"
-                  hitSlop={8}>
-                  <Text style={styles.link}>Use this</Text>
-                </Pressable>
-              )}
-            </View>
+          {direct ? (
+            <Text style={styles.hint}>
+              On the TV: Settings → General → Network → Network Status → IP Settings.
+            </Text>
+          ) : (
+            detected && (
+              <View style={styles.detectedRow}>
+                <Text style={styles.hint}>
+                  Detected from Expo: <Text style={styles.code}>{detected}</Text>
+                </Text>
+                {loaded && value !== detected && (
+                  <Pressable
+                    onPress={() => {
+                      setValue(detected);
+                      setError(null);
+                      setSaved(false);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Use detected bridge address"
+                    hitSlop={8}>
+                    <Text style={styles.link}>Use this</Text>
+                  </Pressable>
+                )}
+              </View>
+            )
           )}
 
           <Pressable
-            onPress={() => void saveBridge()}
+            onPress={() => void saveAddress()}
             disabled={!loaded}
             accessibilityRole="button"
-            accessibilityLabel="Save bridge address"
+            accessibilityLabel={direct ? 'Save TV address' : 'Save bridge address'}
             style={({ pressed }) => [
               styles.saveButton,
               pressed && styles.savePressed,
@@ -223,20 +248,41 @@ export default function SettingsScreen() {
 
         <View style={styles.card}>
           <Text style={styles.label}>HOW TO CONNECT</Text>
-          <Text style={styles.tip}>
-            1. Start the bridge on your Mac from the repo root:{'\n'}
-            <Text style={styles.code}>M5_IP=192.168.1.42 npm start</Text>
-          </Text>
-          <Text style={styles.tip}>
-            2. Find your Mac&apos;s Wi-Fi address:{'\n'}
-            <Text style={styles.code}>ipconfig getifaddr en0</Text>
-          </Text>
-          <Text style={styles.tip}>
-            3. Use port 3000, or whichever port your bridge runs on (e.g.{' '}
-            <Text style={styles.code}>PORT=3100</Text>), like{' '}
-            <Text style={styles.code}>http://192.168.1.42:3100</Text>. Both devices must be on the
-            same Wi-Fi.
-          </Text>
+          {direct ? (
+            <>
+              <Text style={styles.tip}>
+                1. Keep the iPhone and the TV on the same Wi-Fi. No Mac or bridge needed.
+              </Text>
+              <Text style={styles.tip}>
+                2. First time only: the TV shows an Allow prompt for “M5 Remote”. Accept it
+                with the TV remote.
+              </Text>
+              <Text style={styles.tip}>
+                3. If pairing was denied or the TV forgot this phone, tap “Pair again” below
+                and accept the prompt again.
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.tip}>
+                1. Start the bridge on your Mac from the repo root:{'\n'}
+                <Text style={styles.code}>M5_IP=192.168.1.42 npm start</Text>
+              </Text>
+              <Text style={styles.tip}>
+                2. Find your Mac&apos;s Wi-Fi address:{'\n'}
+                <Text style={styles.code}>ipconfig getifaddr en0</Text>
+              </Text>
+              <Text style={styles.tip}>
+                3. Use port 3000, or whichever port your bridge runs on (e.g.{' '}
+                <Text style={styles.code}>PORT=3100</Text>), like{' '}
+                <Text style={styles.code}>http://192.168.1.42:3100</Text>. Both devices must be on
+                the same Wi-Fi.
+              </Text>
+              <Text style={styles.hint}>
+                Expo Go dev uses the Mac bridge; the standalone .ipa talks straight to the TV.
+              </Text>
+            </>
+          )}
         </View>
 
         <View style={styles.card}>
@@ -246,15 +292,25 @@ export default function SettingsScreen() {
             <Text style={styles.aboutValue}>{Constants.expoConfig?.version ?? '1.0.0'}</Text>
           </View>
           <View style={styles.aboutRow}>
-            <Text style={styles.aboutKey}>Bridge status</Text>
+            <Text style={styles.aboutKey}>{direct ? 'TV status' : 'Bridge status'}</Text>
             <View style={styles.statusWrap}>
               <Text style={[styles.aboutValue, { color: statusColor }]}>
                 {STATUS_TEXT[status]}
               </Text>
+              {direct && (
+                <Pressable
+                  onPress={() => void handlePairAgain()}
+                  accessibilityRole="button"
+                  accessibilityLabel="Pair with the TV again"
+                  hitSlop={8}
+                  style={({ pressed }) => pressed && styles.pressedText}>
+                  <Text style={styles.link}>Pair again</Text>
+                </Pressable>
+              )}
               <Pressable
-                onPress={() => void refreshStatus()}
+                onPress={() => void refresh()}
                 accessibilityRole="button"
-                accessibilityLabel="Refresh bridge status"
+                accessibilityLabel="Refresh connection status"
                 hitSlop={8}
                 style={({ pressed }) => pressed && styles.pressedText}>
                 <Text style={styles.link}>Refresh</Text>
